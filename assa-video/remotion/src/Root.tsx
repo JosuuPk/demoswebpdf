@@ -13,7 +13,7 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1080}
         height={1920}
-        defaultProps={{ withVoice: true }}
+        defaultProps={{ voice: "ai" as const }}
       />
       <Composition
         id="SinVoz"
@@ -22,7 +22,16 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1080}
         height={1920}
-        defaultProps={{ withVoice: false }}
+        defaultProps={{ voice: "none" as const }}
+      />
+      <Composition
+        id="MiVoz"
+        component={Recap}
+        durationInFrames={f(TOTAL_SECONDS)}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ voice: "mine" as const }}
       />
     </>
   );

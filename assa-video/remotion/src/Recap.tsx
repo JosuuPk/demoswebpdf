@@ -4,19 +4,38 @@ import { Audio, Video } from "@remotion/media";
 import { Captions } from "./Captions";
 import { Overlays } from "./Overlays";
 import { f, Shot, SHOTS, VOICE } from "./timeline";
-
-export type RecapProps = { withVoice: boolean };
+import { CAPTIONS } from "./captions";
+import { MY_CAPTIONS, MY_VOICE } from "./myvoice";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-const ShotView: React.FC<{ shot: Shot; withVoice: boolean }> = ({ shot, withVoice }) => {
+// none: no narration (to voice it yourself) · ai: ElevenLabs take · mine: the user's own recording
+export type RecapProps = { voice: "none" | "ai" | "mine" };
+
+const voiceList = (v: RecapProps["voice"]) => (v === "ai" ? VOICE : v === "mine" ? MY_VOICE : []);
+
+// 0..1: how much a narration is playing at global frame `g` (ramped, for ducking)
+const voiceAmount = (g: number, list: [number, number, number][]) => {
+  let a = 0;
+  for (const [vs, ve, fs] of list) {
+    const s = f(fs), e = f(fs + (ve - vs));
+    a = Math.max(a, interpolate(g, [s - 6, s, e, e + 8], [0, 1, 1, 0], clamp));
+  }
+  return a;
+};
+
+const ShotView: React.FC<{ shot: Shot; voice: RecapProps["voice"] }> = ({ shot, voice }) => {
   const frame = useCurrentFrame();
   const d = f(shot.dur);
   const z = shot.zoom ?? "in";
   const scale = z === "in" ? interpolate(frame, [0, d], [1.0, 1.08], clamp) : z === "out" ? interpolate(frame, [0, d], [1.08, 1.0], clamp) : 1.02;
   const flash = shot.flash ? interpolate(frame, [0, 5], [0.85, 0], clamp) : 0;
-  // without narration, the original audio of the narrated shots comes up a bit
-  const vol = withVoice ? shot.vol : Math.max(shot.vol, 0.6);
+  // ai: fixed per-shot mix. none/mine: original audio stays up (there is no music);
+  // with my voice it ducks only while the narration is playing
+  const base = voice === "ai" ? shot.vol : Math.max(shot.vol, 0.6);
+  const list = voiceList(voice);
+  const vol = (fr: number) =>
+    voice === "mine" ? base * (1 - 0.82 * voiceAmount(f(shot.at) + fr, list)) : base;
   // short fades on every cut avoid audio clicks
   const fade = (fr: number) => interpolate(fr, [0, 3, d - 3, d], [0, 1, 1, 0], clamp);
   return (
@@ -25,7 +44,7 @@ const ShotView: React.FC<{ shot: Shot; withVoice: boolean }> = ({ shot, withVoic
         <Video
           src={staticFile(`clips/${shot.clip}.mp4`)}
           trimBefore={f(shot.src)}
-          volume={(fr) => vol * fade(fr)}
+          volume={(fr) => vol(fr) * fade(fr)}
           style={{
             width: "100%",
             height: "100%",
@@ -46,24 +65,24 @@ const ShotView: React.FC<{ shot: Shot; withVoice: boolean }> = ({ shot, withVoic
   );
 };
 
-export const Recap: React.FC<RecapProps> = ({ withVoice }) => {
+export const Recap: React.FC<RecapProps> = ({ voice }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       {SHOTS.map((s, i) => (
         <Sequence key={i} from={f(s.at)} durationInFrames={f(s.dur)} name={`${s.clip} @${s.at}s`}>
-          <ShotView shot={s} withVoice={withVoice} />
+          <ShotView shot={s} voice={voice} />
         </Sequence>
       ))}
 
       <Overlays />
-      {withVoice ? <Captions /> : null}
+      {voice === "ai" ? <Captions pages={CAPTIONS} /> : voice === "mine" ? <Captions pages={MY_CAPTIONS} /> : null}
 
       {/* no background music: the song gets added on the platform */}
 
-      {withVoice
-        ? VOICE.map(([vs, ve, fs], i) => (
+      {voice !== "none"
+        ? voiceList(voice).map(([vs, ve, fs], i) => (
             <Sequence key={`v${i}`} from={f(fs)} durationInFrames={f(ve - vs) + 2} name={`voz ${i + 1}`} layout="none">
-              <Audio src={staticFile("voice_take1.mp3")} trimBefore={f(vs)} volume={1.0} />
+              <Audio src={staticFile(voice === "ai" ? "voice_take1.mp3" : "myvoice.wav")} trimBefore={f(vs)} volume={1.0} />
             </Sequence>
           ))
         : null}

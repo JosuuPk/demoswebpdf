@@ -481,24 +481,24 @@ export const Overlays: React.FC = () => {
           header={"TODO EL GRUPO\nJUNTO"}
           top={200}
           chips={[
-            { text: "ASSA JAC", at: 11.15, color: RED },
-            { text: "FUERZA MOTORS", at: 11.95 },
-            { text: "CAR RENTAL", at: 13.0, color: RED },
-            { text: "ASSA IMPORT", at: 13.8 },
+            { text: "ASSA JAC", at: 9.9, color: RED },
+            { text: "FUERZA MOTORS", at: 10.45 },
+            { text: "CAR RENTAL", at: 11.15, color: RED },
+            { text: "ASSA IMPORT", at: 11.75 },
           ]}
         />
       </Seq>
 
-      <Seq a={15.3} b={20.6} name="Menú">
+      <Seq a={14.95} b={20.6} name="Menú">
         <ChipStack
-          start={15.3}
+          start={14.95}
           end={20.6}
           header="EL MENÚ 🍽️"
           top={220}
           chips={[
-            { text: "🥖 Pan de jamón", at: 15.4 },
-            { text: "🫔 Hallaca + ensalada", at: 16.35, color: GREEN },
-            { text: "🍖 Pernil", at: 17.75, color: RED },
+            { text: "🥖 Pan de jamón", at: 15.0 },
+            { text: "🫔 Hallaca + ensalada", at: 15.6, color: GREEN },
+            { text: "🍖 Pernil", at: 16.95, color: RED },
           ]}
         />
       </Seq>

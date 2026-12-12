@@ -8,3 +8,5 @@ remotion/node_modules/
 remotion/public/clips/
 remotion/public/*.mp3
 remotion/out/
+myvoice/
+remotion/public/myvoice.wav
