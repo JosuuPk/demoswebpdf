@@ -14,12 +14,12 @@ export const Captions: React.FC<{ pages: CapPage[] }> = ({ pages }) => {
   const local = frame - page.start;
   const pop = spring({ frame: local, fps, config: { damping: 14, stiffness: 260 } });
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 470 }}>
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 430 }}>
       <div
         style={{
           fontFamily: FONT,
           fontWeight: 900,
-          fontSize: 82,
+          fontSize: 64,
           lineHeight: 1.1,
           textAlign: "center",
           padding: "0 90px",
@@ -37,9 +37,9 @@ export const Captions: React.FC<{ pages: CapPage[] }> = ({ pages }) => {
                 color: active ? GOLD : "white",
                 opacity: spoken ? 1 : 0.55,
                 display: "inline-block",
-                margin: "0 18px",
+                margin: "0 14px",
                 scale: active ? "1.08" : "1",
-                ...outline(13),
+                ...outline(10),
               }}
             >
               {w.text}

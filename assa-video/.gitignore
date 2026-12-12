@@ -10,3 +10,5 @@ remotion/public/*.mp3
 remotion/out/
 myvoice/
 remotion/public/myvoice.wav
+clonevoice/
+remotion/public/clonevoice.wav

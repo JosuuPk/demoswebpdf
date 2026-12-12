@@ -4,7 +4,7 @@
 export const FPS = 30;
 export const TOTAL_SECONDS = 89;
 // the end card ("¡Feliz Navidad!"); captions hide from here
-export const END_CARD_AT = 86.1;
+export const END_CARD_AT = 85.7;
 
 export type Shot = {
   clip: string; // file in public/clips

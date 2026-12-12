@@ -440,7 +440,7 @@ const EndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{ fontFamily: FONT, justifyContent: "center", alignItems: "center" }}>
       <AbsoluteFill style={{ background: `rgba(0,0,0,${bg})` }} />
-      <div style={{ scale: String(s), color: "white", fontWeight: 900, fontSize: 136, textAlign: "center", lineHeight: 1, ...outline(16) }}>
+      <div style={{ scale: String(s), color: "white", fontWeight: 900, fontSize: 100, textAlign: "center", lineHeight: 1, ...outline(12) }}>
         ¡FELIZ
         <br />
         <span style={{ color: GOLD }}>NAVIDAD!</span> 🎄
@@ -461,9 +461,24 @@ const Progress: React.FC = () => {
 };
 
 /* ---------------------------------------------------------- All overlays on the timeline */
-const Seq: React.FC<{ a: number; b: number; name: string; children: React.ReactNode }> = ({ a, b, name, children }) => (
+// all overlays render at SIZE of their designed size, anchored near the top (or bottom) edge
+const SIZE = 0.74;
+const Seq: React.FC<{ a: number; b: number; name: string; children: React.ReactNode; anchor?: "top" | "bottom" | "center" | "full" }> = ({
+  a,
+  b,
+  name,
+  children,
+  anchor = "top",
+}) => (
   <Sequence from={f(a)} durationInFrames={f(b - a)} name={name} layout="none">
-    {children}
+    <AbsoluteFill
+      style={{
+        transform: anchor === "full" ? "none" : `scale(${SIZE})`,
+        transformOrigin: anchor === "top" ? "50% 9%" : anchor === "bottom" ? "50% 92%" : "50% 50%",
+      }}
+    >
+      {children}
+    </AbsoluteFill>
   </Sequence>
 );
 
@@ -481,64 +496,66 @@ export const Overlays: React.FC = () => {
           header={"TODO EL GRUPO\nJUNTO"}
           top={200}
           chips={[
-            { text: "ASSA JAC", at: 9.3, color: RED },
-            { text: "FUERZA MOTORS", at: 10.25 },
+            { text: "ASSA JAC", at: 8.9, color: RED },
+            { text: "FUERZA MOTORS", at: 9.75 },
             { text: "CAR RENTAL", at: 10.8, color: RED },
-            { text: "ASSA IMPORT", at: 11.45 },
+            { text: "ASSA IMPORT", at: 11.8 },
           ]}
         />
       </Seq>
 
-      <Seq a={14.95} b={20.6} name="Menú">
+      <Seq a={14.85} b={20.6} name="Menú">
         <ChipStack
-          start={14.95}
+          start={14.85}
           end={20.6}
           header="EL MENÚ 🍽️"
           top={220}
           chips={[
-            { text: "🥖 Pan de jamón", at: 15.3 },
-            { text: "🫔 Hallaca + ensalada", at: 16.85, color: GREEN },
-            { text: "🍖 Pernil", at: 18.4, color: RED },
+            { text: "🥖 Pan de jamón", at: 14.9 },
+            { text: "🫔 Hallaca + ensalada", at: 15.85, color: GREEN },
+            { text: "🍖 Pernil", at: 17.7, color: RED },
           ]}
         />
       </Seq>
 
-      <Seq a={20.8} b={24.9} name="Detrás de cámara">
+      <Seq a={20.75} b={24.9} name="Detrás de cámara">
         <Tag d={f(4.1)} text="Detrás de cámaras" top={230} />
       </Seq>
 
-      <Seq a={28.4} b={30.6} name="Bingo tag">
+      <Seq a={28.45} b={30.6} name="Bingo tag">
         <Tag d={f(2.2)} text="🎱 ¡HORA DEL BINGO!" top={230} />
       </Seq>
 
-      <Seq a={35.55} b={38.1} name="3er premio">
-        <PrizeCard d={f(2.55)} rank="3ER PREMIO" prize="CUATRIMOTO" rule={"BINGO\nEN X"} pattern="x" accent={RED} />
+      <Seq a={35.45} b={37.6} name="3er premio">
+        <PrizeCard d={f(2.15)} rank="3ER PREMIO" prize="CUATRIMOTO" rule={"BINGO\nEN X"} pattern="x" accent={RED} />
       </Seq>
-      <Seq a={38.15} b={41.65} name="4to premio">
-        <PrizeCard d={f(3.5)} rank="4TO PREMIO · EL MAYOR" prize="MOTO 150" rule={"CARTÓN\nLLENO"} pattern="full" accent={GOLD} />
+      <Seq a={37.65} b={41.65} name="4to premio">
+        <PrizeCard d={f(4.0)} rank="4TO PREMIO · EL MAYOR" prize="MOTO 150" rule={"CARTÓN\nLLENO"} pattern="full" accent={GOLD} />
       </Seq>
 
-      <Seq a={41.7} b={46.2} name="Tensión 1">
+      <Seq a={41.7} b={46.2} name="Tensión 1" anchor="full">
         <Tension d={f(4.5)} />
       </Seq>
-      <Seq a={54.0} b={59.06} name="Tensión 2">
+      <Seq a={54.0} b={59.06} name="Tensión 2" anchor="full">
         <Tension d={f(5.06)} />
       </Seq>
 
-      <Seq a={50.4} b={54.0} name="Gana cuatrimoto">
+      <Seq a={50.4} b={54.0} name="Confeti cuatrimoto" anchor="full">
         <Confetti seed="quad" />
+      </Seq>
+      <Seq a={50.4} b={54.0} name="Gana cuatrimoto">
         <WinStamp d={f(3.6)} big={"¡BINGO\nEN X!"} small="3ER PREMIO: CUATRIMOTO 🎉" />
       </Seq>
 
-      <Seq a={59.06} b={63.2} name="Luz cálida moto">
+      <Seq a={59.06} b={63.2} name="Luz cálida moto" anchor="full">
         <LightLeak d={f(4.14)} />
       </Seq>
 
-      <Seq a={64.6} b={70.6} name="Gana moto">
+      <Seq a={64.6} b={70.6} name="Gana moto" anchor="bottom">
         <WinStamp d={f(6.0)} big={"¡CARTÓN\nLLENO!"} small="4TO PREMIO: MOTO 150 🏍️" bottom />
       </Seq>
 
-      <Seq a={END_CARD_AT} b={TOTAL_SECONDS} name="End card">
+      <Seq a={END_CARD_AT} b={TOTAL_SECONDS} name="End card" anchor="full">
         <EndCard />
       </Seq>
 

@@ -33,6 +33,15 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         defaultProps={{ voice: "mine" as const, captions: false }}
       />
+      <Composition
+        id="VozClonada"
+        component={Recap}
+        durationInFrames={f(TOTAL_SECONDS)}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ voice: "clone" as const }}
+      />
     </>
   );
 };
