@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame } from
 import { Audio, Video } from "@remotion/media";
 import { Captions } from "./Captions";
 import { Overlays } from "./Overlays";
-import { f, NAT_WINDOWS, Shot, SHOTS, TOTAL_SECONDS, VOICE } from "./timeline";
+import { f, Shot, SHOTS, VOICE } from "./timeline";
 
 export type RecapProps = { withVoice: boolean };
 
@@ -16,7 +16,7 @@ const ShotView: React.FC<{ shot: Shot; withVoice: boolean }> = ({ shot, withVoic
   const scale = z === "in" ? interpolate(frame, [0, d], [1.0, 1.08], clamp) : z === "out" ? interpolate(frame, [0, d], [1.08, 1.0], clamp) : 1.02;
   const flash = shot.flash ? interpolate(frame, [0, 5], [0.85, 0], clamp) : 0;
   // without narration, the original audio of the narrated shots comes up a bit
-  const vol = withVoice ? shot.vol : Math.max(shot.vol, 0.45);
+  const vol = withVoice ? shot.vol : Math.max(shot.vol, 0.6);
   // short fades on every cut avoid audio clicks
   const fade = (fr: number) => interpolate(fr, [0, 3, d - 3, d], [0, 1, 1, 0], clamp);
   return (
@@ -46,23 +46,7 @@ const ShotView: React.FC<{ shot: Shot; withVoice: boolean }> = ({ shot, withVoic
   );
 };
 
-const inWindows = (s: number, w: [number, number][]) => w.some(([a, b]) => s >= a && s < b);
-
 export const Recap: React.FC<RecapProps> = ({ withVoice }) => {
-  const total = f(TOTAL_SECONDS);
-  const voiceWin: [number, number][] = VOICE.map(([vs, ve, fs]) => [fs, fs + (ve - vs)]);
-
-  const musicVolume = (fr: number) => {
-    const s = fr / 30;
-    let v: number;
-    if (inWindows(s, NAT_WINDOWS)) v = 0.22;
-    else if (withVoice && inWindows(s, voiceWin)) v = 0.16;
-    else v = 0.32;
-    const fadeIn = interpolate(fr, [0, 15], [0.4, 1], clamp);
-    const fadeOut = interpolate(fr, [total - 60, total], [1, 0], clamp);
-    return v * fadeIn * fadeOut;
-  };
-
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       {SHOTS.map((s, i) => (
@@ -74,7 +58,7 @@ export const Recap: React.FC<RecapProps> = ({ withVoice }) => {
       <Overlays />
       {withVoice ? <Captions /> : null}
 
-      <Audio src={staticFile("music.mp3")} volume={musicVolume} />
+      {/* no background music: the song gets added on the platform */}
 
       {withVoice
         ? VOICE.map(([vs, ve, fs], i) => (

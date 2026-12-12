@@ -267,17 +267,27 @@ const PrizeCard: React.FC<{ d: number; rank: string; prize: string; rule: string
 };
 
 /* ---------------------------------------------------------- Win stamp */
-const WinStamp: React.FC<{ d: number; big: string; small: string }> = ({ d, big, small }) => {
+const WinStamp: React.FC<{ d: number; big: string; small: string; bottom?: boolean }> = ({ d, big, small, bottom }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame, fps, config: { damping: 9, stiffness: 160 } });
   const out = interpolate(frame, [d - 8, d], [1, 0], clamp);
   const pulse = 1 + Math.sin(frame / 4) * 0.025;
   return (
-    <AbsoluteFill style={{ alignItems: "center", paddingTop: 240, fontFamily: FONT, opacity: out }}>
+    <AbsoluteFill
+      style={{
+        alignItems: "center",
+        // bottom: sits over the floor so the winner's face stays clear
+        justifyContent: bottom ? "flex-end" : "flex-start",
+        paddingTop: bottom ? 0 : 240,
+        paddingBottom: bottom ? 230 : 0,
+        fontFamily: FONT,
+        opacity: out,
+      }}
+    >
       <div
         style={{
-          scale: String(interpolate(s, [0, 1], [2.6, 1]) * pulse),
+          scale: String(interpolate(s, [0, 1], [2.6, 1]) * pulse * (bottom ? 0.68 : 1)),
           opacity: Math.min(s * 2, 1),
           rotate: "-6deg",
           color: GOLD,
@@ -293,7 +303,8 @@ const WinStamp: React.FC<{ d: number; big: string; small: string }> = ({ d, big,
       </div>
       <div
         style={{
-          marginTop: 30,
+          marginTop: bottom ? 6 : 30,
+          scale: bottom ? "0.82" : "1",
           opacity: interpolate(frame, [8, 14], [0, 1], clamp),
           translate: `0px ${interpolate(frame, [8, 16], [40, 0], clamp)}px`,
           background: RED,
@@ -350,6 +361,35 @@ const Confetti: React.FC<{ seed: string; count?: number }> = ({ seed, count = 90
   );
 };
 
+/* ---------------------------------------------------------- Warm light leak (moto moment) */
+const LightLeak: React.FC<{ d: number }> = ({ d }) => {
+  const frame = useCurrentFrame();
+  const fade = interpolate(frame, [0, 6, d - 12, d], [0, 1, 1, 0], clamp);
+  // two warm bands sweep diagonally across the frame
+  const x1 = interpolate(frame, [0, d], [-60, 140], clamp);
+  const x2 = interpolate(frame, [0, d], [150, -40], clamp);
+  const glow = 0.35 + 0.2 * Math.sin(frame / 5);
+  return (
+    <AbsoluteFill style={{ opacity: fade, mixBlendMode: "screen", pointerEvents: "none" }}>
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(115deg, rgba(0,0,0,0) ${x1 - 25}%, rgba(255,170,60,0.55) ${x1}%, rgba(0,0,0,0) ${x1 + 25}%)`,
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(65deg, rgba(0,0,0,0) ${x2 - 18}%, rgba(255,90,40,0.35) ${x2}%, rgba(0,0,0,0) ${x2 + 18}%)`,
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(255,190,70,${glow}) 100%)`,
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
 /* ---------------------------------------------------------- Tension vignette */
 const Tension: React.FC<{ d: number }> = ({ d }) => {
   const frame = useCurrentFrame();
@@ -397,7 +437,6 @@ const EndCard: React.FC = () => {
   const { fps } = useVideoConfig();
   const bg = interpolate(frame, [0, 15], [0, 0.55], clamp);
   const s = spring({ frame: frame - 4, fps, config: { damping: 10 } });
-  const s2 = spring({ frame: frame - 16, fps, config: { damping: 12 } });
   return (
     <AbsoluteFill style={{ fontFamily: FONT, justifyContent: "center", alignItems: "center" }}>
       <AbsoluteFill style={{ background: `rgba(0,0,0,${bg})` }} />
@@ -405,27 +444,6 @@ const EndCard: React.FC = () => {
         ¡FELIZ
         <br />
         <span style={{ color: GOLD }}>NAVIDAD!</span> 🎄
-      </div>
-      <div
-        style={{
-          marginTop: 40,
-          scale: String(s2),
-          background: RED,
-          color: "white",
-          fontWeight: 800,
-          fontSize: 50,
-          padding: "14px 34px",
-          borderRadius: 18,
-          border: "5px solid #111",
-          textAlign: "center",
-        }}
-      >
-        Almuerzo Navideño ASSA 2026
-      </div>
-      <div style={{ marginTop: 26, opacity: s2, color: "white", fontWeight: 800, fontSize: 44, textAlign: "center", lineHeight: 1.3, padding: "0 90px", ...outline(7) }}>
-        ASSA JAC · Fuerza Motors
-        <br />
-        Car Rental · ASSA Import
       </div>
     </AbsoluteFill>
   );
@@ -486,7 +504,7 @@ export const Overlays: React.FC = () => {
       </Seq>
 
       <Seq a={20.8} b={24.9} name="Detrás de cámara">
-        <Tag d={f(4.1)} text="📸 Detrás de cámara: yo + mi pana" top={230} />
+        <Tag d={f(4.1)} text="Detrás de cámaras" top={230} />
       </Seq>
 
       <Seq a={26.1} b={28.3} name="Bingo tag">
@@ -512,15 +530,12 @@ export const Overlays: React.FC = () => {
         <WinStamp d={f(3.6)} big={"¡BINGO\nEN X!"} small="3ER PREMIO: CUATRIMOTO 🎉" />
       </Seq>
 
-      <Seq a={57.06} b={59.1} name="Confeti moto">
-        <Confetti seed="moto" count={120} />
-      </Seq>
-      <Seq a={59.1} b={61.2} name="Confeti moto 2">
-        <Confetti seed="moto2" count={100} />
+      <Seq a={57.06} b={61.2} name="Luz cálida moto">
+        <LightLeak d={f(4.14)} />
       </Seq>
 
       <Seq a={62.6} b={68.6} name="Gana moto">
-        <WinStamp d={f(6.0)} big={"¡CARTÓN\nLLENO!"} small="4TO PREMIO: MOTO 150 🏍️" />
+        <WinStamp d={f(6.0)} big={"¡CARTÓN\nLLENO!"} small="4TO PREMIO: MOTO 150 🏍️" bottom />
       </Seq>
 
       <Seq a={73.0} b={79.1} name="Cierre musical">
