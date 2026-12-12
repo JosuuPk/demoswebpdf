@@ -1,0 +1,10 @@
+# heavy media: kept out of git
+src_clips/
+audio/
+sheets/
+out/
+transcripts/
+remotion/node_modules/
+remotion/public/clips/
+remotion/public/*.mp3
+remotion/out/
