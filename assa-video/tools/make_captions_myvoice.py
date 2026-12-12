@@ -1,71 +1,79 @@
-"""Captions + voice placement for the user's own recording (script C).
+"""Voice placement + captions for the user's own recording (take 2, natural script).
 
-No word-level transcript was available, so each phrase (found from pauses in the
-recording) gets its script text, and words are spread over the phrase by syllables.
+No word-level transcript was available: the recording was split at its pauses,
+the user's own transcript was matched to the pieces by syllable count, and words
+are spread over each piece by syllables.
 """
 import json, re, sys
 
 FPS = 30
-# (voiceStart, voiceEnd, finalStart, text) — seconds
-SEG = [
-    (0.00, 2.12, 2.00, "Yo fui por la hallaca."),
-    (2.46, 6.11, 4.35, "Pero alguien salió de aquí con una moto."),
-    (6.43, 10.70, 8.35, "Juntaron a todo el grupo: ASSA JAC, Fuerza Motors, Car Rental y ASSA Import."),
-    (11.06, 14.35, 14.95, "Pan de jamón, hallaca con ensalada, pernil… hasta aquí"),
-    (14.93, 16.13, 18.50, "yo ya había ganado."),
-    (16.97, 18.67, 20.85, "Y este soy yo y Angel,"),
-    (19.27, 20.22, 23.15, "listos pa' lo que venía."),
-    (20.59, 21.74, 24.45, "Bueno… eso creíamos."),
-    (22.54, 26.86, 29.40, "Nos dan el cartón. Cincuenta dólares la horizontal, cien la vertical…"),
-    (27.90, 30.53, 35.45, "la cuatrimoto en X… y la moto con cartón lleno."),
-    (30.99, 32.33, 38.50, "Yo ya me veía rodando."),
-    (33.69, 37.55, 42.00, "Cada número que cantaban, yo revisaba el cartón tres veces."),
-    (40.22, 43.23, 54.00, "Se fue la cuatrimoto. Me quedaba la fe en la moto…"),
-    (45.23, 48.75, 68.70, "Spoiler: no fui yo. Pero igual bailamos,"),
-    (49.45, 53.18, 72.50, "nos tomamos fotos… y una compañera cerró cantando."),
-    (53.60, 55.48, 81.60, "Feliz Navidad, mi gente."),
+# groups: final start (s) of the first piece, then pieces (srcStart, srcEnd, text).
+# Pieces in a group keep their original spacing; each group is one audio cut.
+GROUPS = [
+    (2.00, [(1.03, 2.25, "Yo, sinceramente,"), (2.71, 3.74, "fui fue por la hallaca.")]),
+    (4.90, [(4.41, 6.50, "Pero alguien se fue aquí en moto.")]),
+    (7.80, [(7.59, 9.72, "Estábamos todos, el grupo ASSA JAC,"), (10.07, 11.06, "Fuerza Motors, Car Rental,"),
+            (11.28, 12.01, "ASSA Import,"), (12.25, 12.90, "todo el mundo.")]),
+    (14.95, [(13.45, 13.99, "Hubo pan"), (14.73, 17.52, "de jamón, hallaca, ensaladita, pernil.")]),
+    (19.40, [(18.18, 19.53, "O sea, ya yo había ganado ya.")]),
+    (20.90, [(20.38, 22.30, "Este soy yo y Ángel, listos para"), (22.65, 23.09, "lo que"), (23.42, 24.46, "venía.")]),
+    (25.10, [(25.62, 27.52, "O bueno, eso fue lo que creímos.")]),
+    (27.50, [(27.93, 32.47, "Después nos pusimos a jugar bingo. Habían cuatro premios, cincuenta dólares la línea horizontal,"),
+             (32.74, 34.11, "cien dólares la línea vertical.")]),
+    (35.40, [(34.60, 36.45, "Una cuatrimoto si hacías la X")]),
+    (38.10, [(37.02, 38.49, "y la moto con cartón lleno.")]),
+    (39.85, [(38.91, 40.55, "Ya yo me veía rodando, brother.")]),
+    (41.85, [(40.87, 46.02, "Cada número que cantaban, yo revisaba el cartón como tres, cuatro, cinco veces."),
+             (46.13, 48.28, "No me podía desesperar.")]),
+    (54.00, [(48.55, 49.91, "Se fue la cuatrimoto"), (50.22, 53.72, "y bueno, todavía me quedaba la fe en la moto.")]),
+    (70.70, [(55.11, 56.11, "Spoiler, no fui yo.")]),
+    (71.90, [(57.00, 58.77, "Pero igual bailamos, nos tomamos fotos.")]),
+    (73.90, [(59.42, 59.81, "Y bueno,"), (60.27, 61.66, "para cerrar el evento,"),
+             (62.05, 63.62, "una compañera se puso a cantar"), (64.04, 64.88, "y cantó bellísimo.")]),
+    (83.30, [(65.40, 65.78, "Y"), (66.55, 68.05, "bueno, eso fue todo."), (68.30, 69.92, "Feliz Navidad, mi gente.")]),
 ]
 
 def syl(w):
     w = re.sub(r"[^a-záéíóúüñ]", "", w.lower())
-    if w in ("assa",): return 2
-    if w == "x": return 2
-    if w == "jac": return 1
+    special = {"assa": 2, "x": 2, "jac": 1, "brother": 2}
+    if w in special: return special[w]
     w = re.sub(r"([aeoáéó])([aeoáéó])", r"\1-\2", w)
     return max(1, len(re.findall(r"[aeiouáéíóúü]+", w)))
 
-pages, words_all = [], []
-for vs, ve, fs, text in SEG:
-    toks = text.split()
-    weights = [syl(t) + (1.2 if re.search(r"[.,:…]$", t) else 0) for t in toks]
-    tot = sum(weights); dur = ve - vs; t = fs
-    seg_words = []
-    for tok, wgt in zip(toks, weights):
-        d = dur * wgt / tot
-        speak = d - (dur * 1.2 / tot if re.search(r"[.,:…]$", tok) else 0)
-        seg_words.append({"text": tok, "start": round(t * FPS), "end": round((t + speak) * FPS)})
-        t += d
-    words_all += [(w["text"], w["start"] / FPS) for w in seg_words]
-    cur = []
-    for w in seg_words:
-        cur.append(w)
-        if re.search(r"[.,:!?…]$", w["text"]) or len(cur) >= 3:
-            pages.append(cur); cur = []
-    if cur: pages.append(cur)
+PUNCT = r"[.,:…]$"
+pages, words_all, voice = [], [], []
+for gfs, pieces in GROUPS:
+    g0 = pieces[0][0]
+    voice.append([round(max(0, g0 - 0.08), 2), round(pieces[-1][1] + 0.15, 2), round(gfs - 0.08, 2)])
+    for vs, ve, text in pieces:
+        fs = gfs + (vs - g0)
+        toks = text.split()
+        weights = [syl(t) + (1.0 if re.search(PUNCT, t) else 0) for t in toks]
+        tot = sum(weights); dur = ve - vs; t = fs
+        seg = []
+        for tok, wgt in zip(toks, weights):
+            d = dur * wgt / tot
+            speak = d - (dur * 1.0 / tot if re.search(PUNCT, tok) else 0)
+            seg.append({"text": tok, "start": round(t * FPS), "end": round((t + speak) * FPS)})
+            words_all.append((tok, t)); t += d
+        cur = []
+        for w in seg:
+            cur.append(w)
+            if re.search(r"[.,:!?…]$", w["text"]) or len(cur) >= 3:
+                pages.append(cur); cur = []
+        if cur: pages.append(cur)
 
 out = [{"start": p[0]["start"], "end": p[-1]["end"], "words": p} for p in pages]
 for i, p in enumerate(out):
     nxt = out[i + 1]["start"] if i + 1 < len(out) else p["end"] + 12
     p["end"] = min(nxt, p["end"] + 12)
 
-# small margins so no word edge gets clipped
-voice = [[round(max(0, vs - 0.08), 2), round(ve + 0.15, 2), round(fs - 0.08, 2)] for vs, ve, fs, _ in SEG]
 open(sys.argv[1], "w").write(
     "// generated by tools/make_captions_myvoice.py\n"
     "import type { CapPage } from \"./captions\";\n"
     f"export const MY_VOICE: [number, number, number][] = {json.dumps(voice)};\n"
     f"export const MY_CAPTIONS: CapPage[] = {json.dumps(out, ensure_ascii=False)};\n"
 )
-for w, s in words_all:
-    if w.strip(",.:…").lower() in ("jac", "motors", "rental", "import", "jamón", "hallaca", "pernil"):
+for i, (w, s) in enumerate(words_all):
+    if w.strip(",.:…").lower() in ("jac", "fuerza", "car", "import", "pan", "hallaca", "pernil", "bingo", "feliz") or (w == "ASSA" and i > 0):
         print(f"{w:10s} {s:.2f}")

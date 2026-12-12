@@ -10,7 +10,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Montserrat";
-import { f, TOTAL_SECONDS } from "./timeline";
+import { END_CARD_AT, f, TOTAL_SECONDS } from "./timeline";
 
 const { fontFamily } = loadFont("normal", {
   weights: ["600", "800", "900"],
@@ -481,10 +481,10 @@ export const Overlays: React.FC = () => {
           header={"TODO EL GRUPO\nJUNTO"}
           top={200}
           chips={[
-            { text: "ASSA JAC", at: 9.9, color: RED },
-            { text: "FUERZA MOTORS", at: 10.45 },
-            { text: "CAR RENTAL", at: 11.15, color: RED },
-            { text: "ASSA IMPORT", at: 11.75 },
+            { text: "ASSA JAC", at: 9.3, color: RED },
+            { text: "FUERZA MOTORS", at: 10.25 },
+            { text: "CAR RENTAL", at: 10.8, color: RED },
+            { text: "ASSA IMPORT", at: 11.45 },
           ]}
         />
       </Seq>
@@ -496,9 +496,9 @@ export const Overlays: React.FC = () => {
           header="EL MENÚ 🍽️"
           top={220}
           chips={[
-            { text: "🥖 Pan de jamón", at: 15.0 },
-            { text: "🫔 Hallaca + ensalada", at: 15.6, color: GREEN },
-            { text: "🍖 Pernil", at: 16.95, color: RED },
+            { text: "🥖 Pan de jamón", at: 15.3 },
+            { text: "🫔 Hallaca + ensalada", at: 16.85, color: GREEN },
+            { text: "🍖 Pernil", at: 18.4, color: RED },
           ]}
         />
       </Seq>
@@ -507,7 +507,7 @@ export const Overlays: React.FC = () => {
         <Tag d={f(4.1)} text="Detrás de cámaras" top={230} />
       </Seq>
 
-      <Seq a={26.1} b={28.3} name="Bingo tag">
+      <Seq a={28.4} b={30.6} name="Bingo tag">
         <Tag d={f(2.2)} text="🎱 ¡HORA DEL BINGO!" top={230} />
       </Seq>
 
@@ -521,8 +521,8 @@ export const Overlays: React.FC = () => {
       <Seq a={41.7} b={46.2} name="Tensión 1">
         <Tension d={f(4.5)} />
       </Seq>
-      <Seq a={54.0} b={57.06} name="Tensión 2">
-        <Tension d={f(3.06)} />
+      <Seq a={54.0} b={59.06} name="Tensión 2">
+        <Tension d={f(5.06)} />
       </Seq>
 
       <Seq a={50.4} b={54.0} name="Gana cuatrimoto">
@@ -530,19 +530,15 @@ export const Overlays: React.FC = () => {
         <WinStamp d={f(3.6)} big={"¡BINGO\nEN X!"} small="3ER PREMIO: CUATRIMOTO 🎉" />
       </Seq>
 
-      <Seq a={57.06} b={61.2} name="Luz cálida moto">
+      <Seq a={59.06} b={63.2} name="Luz cálida moto">
         <LightLeak d={f(4.14)} />
       </Seq>
 
-      <Seq a={62.6} b={68.6} name="Gana moto">
+      <Seq a={64.6} b={70.6} name="Gana moto">
         <WinStamp d={f(6.0)} big={"¡CARTÓN\nLLENO!"} small="4TO PREMIO: MOTO 150 🏍️" bottom />
       </Seq>
 
-      <Seq a={73.0} b={79.1} name="Cierre musical">
-        <Tag d={f(6.1)} text="🎤 Cierre con música en vivo" top={230} />
-      </Seq>
-
-      <Seq a={81.4} b={85} name="End card">
+      <Seq a={END_CARD_AT} b={TOTAL_SECONDS} name="End card">
         <EndCard />
       </Seq>
 

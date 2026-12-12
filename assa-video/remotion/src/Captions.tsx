@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { CapPage } from "./captions";
+import { END_CARD_AT, f } from "./timeline";
 import { FONT, GOLD, outline } from "./Overlays";
 
 // TikTok-style captions: short pages, the word being spoken turns gold.
@@ -9,7 +10,7 @@ export const Captions: React.FC<{ pages: CapPage[] }> = ({ pages }) => {
   const { fps } = useVideoConfig();
   const page = pages.find((p) => frame >= p.start && frame < p.end);
   // the end card carries its own "¡Feliz Navidad!"
-  if (!page || frame >= 2442) return null;
+  if (!page || frame >= f(END_CARD_AT)) return null;
   const local = frame - page.start;
   const pop = spring({ frame: local, fps, config: { damping: 14, stiffness: 260 } });
   return (

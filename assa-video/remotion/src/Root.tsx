@@ -7,15 +7,6 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="ConVoz"
-        component={Recap}
-        durationInFrames={f(TOTAL_SECONDS)}
-        fps={FPS}
-        width={1080}
-        height={1920}
-        defaultProps={{ voice: "ai" as const }}
-      />
-      <Composition
         id="SinVoz"
         component={Recap}
         durationInFrames={f(TOTAL_SECONDS)}

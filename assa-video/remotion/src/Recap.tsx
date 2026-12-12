@@ -92,7 +92,7 @@ export const Recap: React.FC<RecapProps> = ({ voice }) => {
           <Audio src={staticFile("sfx/whoosh.wav")} volume={0.35} />
         </Sequence>
       ))}
-      {[35.55, 38.15, 50.4, 62.6].map((t, i) => (
+      {[35.55, 38.15, 50.4, 64.6].map((t, i) => (
         <Sequence key={`h${i}`} from={f(t)} durationInFrames={45} name="impact" layout="none">
           <Audio src={staticFile("sfx/hit.wav")} volume={0.5} />
         </Sequence>

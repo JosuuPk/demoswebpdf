@@ -2,7 +2,9 @@
 // All times are in seconds on the final timeline. Converted to frames at render.
 
 export const FPS = 30;
-export const TOTAL_SECONDS = 85;
+export const TOTAL_SECONDS = 89;
+// the end card ("¡Feliz Navidad!"); captions hide from here
+export const END_CARD_AT = 86.1;
 
 export type Shot = {
   clip: string; // file in public/clips
@@ -45,22 +47,22 @@ export const SHOTS: Shot[] = [
   // NAT — cuatrimoto celebration
   { clip: "c19", at: 50.4, src: 3.3, dur: 3.6, vol: 1.0, zoom: "in", flash: true },
   // V9 — cartón lleno, nobody breathes
-  { clip: "c10", at: 54.0, src: 2.0, dur: 1.5, vol: 0.2, zoom: "in" },
-  { clip: "c21", at: 55.5, src: 5.0, dur: 1.56, vol: 0.2, zoom: "in" },
+  { clip: "c10", at: 54.0, src: 2.0, dur: 2.5, vol: 0.2, zoom: "in" },
+  { clip: "c21", at: 56.5, src: 5.0, dur: 2.56, vol: 0.2, zoom: "in" },
   // V10 — "¡Y se fue la moto, mi gente!"
-  { clip: "c22", at: 57.06, src: 7.0, dur: 2.04, vol: 0.5, zoom: "in", flash: true },
+  { clip: "c22", at: 59.06, src: 7.0, dur: 2.04, vol: 0.5, zoom: "in", flash: true },
   // NAT — crowd explodes
-  { clip: "c23", at: 59.1, src: 0.3, dur: 3.5, vol: 1.0, zoom: "in" },
+  { clip: "c23", at: 61.1, src: 0.3, dur: 3.5, vol: 1.0, zoom: "in" },
   // NAT — the winner on the bike
-  { clip: "c24", at: 62.6, src: 0.3, dur: 6.0, vol: 0.9, zoom: "in", flash: true },
+  { clip: "c24", at: 64.6, src: 0.3, dur: 6.0, vol: 0.9, zoom: "in", flash: true },
   // V11 — party continues + the singer
-  { clip: "c16", at: 68.6, src: 0.0, dur: 2.4, vol: 0.2, zoom: "none" },
-  { clip: "c06", at: 71.0, src: 0.8, dur: 1.9, vol: 0.2, zoom: "in" },
-  { clip: "c25", at: 72.9, src: 0.3, dur: 2.88, vol: 0.3, zoom: "in", flash: true },
+  { clip: "c16", at: 70.6, src: 0.0, dur: 2.4, vol: 0.2, zoom: "none" },
+  { clip: "c06", at: 73.0, src: 0.8, dur: 1.9, vol: 0.2, zoom: "in" },
+  { clip: "c25", at: 74.9, src: 0.3, dur: 2.88, vol: 0.3, zoom: "in", flash: true },
   // NAT — singing
-  { clip: "c25", at: 75.78, src: 3.18, dur: 3.4, vol: 1.0, zoom: "out" },
+  { clip: "c25", at: 77.78, src: 3.18, dur: 5.4, vol: 1.0, zoom: "out" },
   // V12 — outro + end card
-  { clip: "c02", at: 79.18, src: 7.5, dur: 5.82, vol: 0.15, zoom: "out" },
+  { clip: "c02", at: 83.18, src: 7.5, dur: 5.82, vol: 0.15, zoom: "out" },
 ];
 
 // Voice segments: [voiceStart, voiceEnd, finalStart] (seconds)
