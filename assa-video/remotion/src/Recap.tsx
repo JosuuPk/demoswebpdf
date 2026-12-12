@@ -10,7 +10,8 @@ import { MY_CAPTIONS, MY_VOICE } from "./myvoice";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 // none: no narration (to voice it yourself) · ai: ElevenLabs take · mine: the user's own recording
-export type RecapProps = { voice: "none" | "ai" | "mine" };
+// captions: false leaves them out so the platform's auto-captions (which hear the voice) can be used
+export type RecapProps = { voice: "none" | "ai" | "mine"; captions?: boolean };
 
 const voiceList = (v: RecapProps["voice"]) => (v === "ai" ? VOICE : v === "mine" ? MY_VOICE : []);
 
@@ -65,7 +66,7 @@ const ShotView: React.FC<{ shot: Shot; voice: RecapProps["voice"] }> = ({ shot, 
   );
 };
 
-export const Recap: React.FC<RecapProps> = ({ voice }) => {
+export const Recap: React.FC<RecapProps> = ({ voice, captions = true }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       {SHOTS.map((s, i) => (
@@ -75,7 +76,7 @@ export const Recap: React.FC<RecapProps> = ({ voice }) => {
       ))}
 
       <Overlays />
-      {voice === "ai" ? <Captions pages={CAPTIONS} /> : voice === "mine" ? <Captions pages={MY_CAPTIONS} /> : null}
+      {!captions ? null : voice === "ai" ? <Captions pages={CAPTIONS} /> : voice === "mine" ? <Captions pages={MY_CAPTIONS} /> : null}
 
       {/* no background music: the song gets added on the platform */}
 
