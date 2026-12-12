@@ -31,7 +31,8 @@ const ShotView: React.FC<{ shot: Shot; voice: RecapProps["voice"] }> = ({ shot, 
   const d = f(shot.dur);
   const z = shot.zoom ?? "in";
   const scale = z === "in" ? interpolate(frame, [0, d], [1.0, 1.08], clamp) : z === "out" ? interpolate(frame, [0, d], [1.08, 1.0], clamp) : 1.02;
-  const flash = shot.flash ? interpolate(frame, [0, 5], [0.85, 0], clamp) : 0;
+  // soft flash on key cuts (kept low: the user found strong flashes too bright)
+  const flash = shot.flash ? interpolate(frame, [0, 4], [0.25, 0], clamp) : 0;
   // ai: fixed per-shot mix. none/mine: original audio stays up (there is no music);
   // with my voice it ducks only while the narration is playing
   const base = voice === "ai" ? shot.vol : Math.max(shot.vol, 0.6);
@@ -51,7 +52,7 @@ const ShotView: React.FC<{ shot: Shot; voice: RecapProps["voice"] }> = ({ shot, 
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            filter: "contrast(1.08) saturate(1.18) brightness(1.03)",
+            filter: "contrast(1.06) saturate(1.12)",
           }}
         />
       </AbsoluteFill>

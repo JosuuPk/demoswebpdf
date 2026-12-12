@@ -361,35 +361,6 @@ const Confetti: React.FC<{ seed: string; count?: number }> = ({ seed, count = 90
   );
 };
 
-/* ---------------------------------------------------------- Warm light leak (moto moment) */
-const LightLeak: React.FC<{ d: number }> = ({ d }) => {
-  const frame = useCurrentFrame();
-  const fade = interpolate(frame, [0, 6, d - 12, d], [0, 1, 1, 0], clamp);
-  // two warm bands sweep diagonally across the frame
-  const x1 = interpolate(frame, [0, d], [-60, 140], clamp);
-  const x2 = interpolate(frame, [0, d], [150, -40], clamp);
-  const glow = 0.35 + 0.2 * Math.sin(frame / 5);
-  return (
-    <AbsoluteFill style={{ opacity: fade, mixBlendMode: "screen", pointerEvents: "none" }}>
-      <AbsoluteFill
-        style={{
-          background: `linear-gradient(115deg, rgba(0,0,0,0) ${x1 - 25}%, rgba(255,170,60,0.55) ${x1}%, rgba(0,0,0,0) ${x1 + 25}%)`,
-        }}
-      />
-      <AbsoluteFill
-        style={{
-          background: `linear-gradient(65deg, rgba(0,0,0,0) ${x2 - 18}%, rgba(255,90,40,0.35) ${x2}%, rgba(0,0,0,0) ${x2 + 18}%)`,
-        }}
-      />
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(255,190,70,${glow}) 100%)`,
-        }}
-      />
-    </AbsoluteFill>
-  );
-};
-
 /* ---------------------------------------------------------- Tension vignette */
 const Tension: React.FC<{ d: number }> = ({ d }) => {
   const frame = useCurrentFrame();
@@ -547,12 +518,9 @@ export const Overlays: React.FC = () => {
         <WinStamp d={f(3.6)} big={"¡BINGO\nEN X!"} small="3ER PREMIO: CUATRIMOTO 🎉" />
       </Seq>
 
-      <Seq a={59.06} b={63.2} name="Luz cálida moto" anchor="full">
-        <LightLeak d={f(4.14)} />
-      </Seq>
 
-      <Seq a={64.6} b={70.6} name="Gana moto" anchor="bottom">
-        <WinStamp d={f(6.0)} big={"¡CARTÓN\nLLENO!"} small="4TO PREMIO: MOTO 150 🏍️" bottom />
+      <Seq a={64.6} b={68.6} name="Gana moto" anchor="bottom">
+        <WinStamp d={f(4.0)} big={"¡CARTÓN\nLLENO!"} small="4TO PREMIO: MOTO 150 🏍️" bottom />
       </Seq>
 
       <Seq a={END_CARD_AT} b={TOTAL_SECONDS} name="End card" anchor="full">

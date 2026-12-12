@@ -8,6 +8,9 @@ import json, re, sys
 
 FPS = 30
 words = [w for w in json.load(open(sys.argv[1]))["words"] if w["type"] == "word" and w["text"].strip(" ,.") != ""]
+# replacement line (generated later), appended to the voice file at EXTRA_AT seconds
+EXTRA_AT = 62.0
+words += [dict(w, start=w["start"] + EXTRA_AT, end=w["end"] + EXTRA_AT) for w in json.load(open(sys.argv[3]))["words"]]
 FIX = {"ASA": "ASSA", "Jack,": "JAC,", "pa": "pa'"}
 
 # (first word starting at or after this source time, last word ending by this time, final start)
@@ -19,8 +22,8 @@ SEGMENTS = [
     (21.6, 35.5, 27.72), # Después vino el bingo… rodando, brother.
     (35.9, 42.4, 41.9),  # Cada número… sin desesperarme.
     (43.5, 47.1, 54.0),  # Se fue la cuatrimoto… quedaba la moto.
-    (47.9, 51.9, 70.7),  # Spoiler… nos tomamos fotos
-    (52.1, 56.6, 74.7),  # y para cerrar… cantó bellísimo.
+    (62.0, 68.8, 68.7),  # ¡Felicidades al ganador! Y después seguimos la fiesta…
+    (52.1, 56.6, 75.95), # y para cerrar… cantó bellísimo.
     (56.9, 60.0, 84.0),  # Y así fue el almuerzo navideño. ¡Feliz Navidad, mi gente!
 ]
 
