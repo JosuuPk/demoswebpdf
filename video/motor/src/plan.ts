@@ -1,29 +1,39 @@
 // El "plan de edición": un JSON que describe el video escena por escena.
-export type Transicion = "corte" | "cinta" | "golpe" | "subir";
+export type Transicion = "corte" | "golpe" | "barras" | "desenfoque" | "subir";
+export type ModoSub = "palabra" | "frase" | "combo" | "pila" | "detras" | "no";
 
-type Base = { dur: number; transicion?: Transicion; subtitulos?: boolean; dice?: string /* lo que narras aquí (solo guía) */ };
+type Base = {
+  dur: number;
+  transicion?: Transicion;
+  subtitulo?: ModoSub; // cómo se ven los subtítulos en ESTA escena
+  dice?: string; // lo que narras aquí (solo guía del borrador)
+};
+
+type Medio = { src?: string; foto?: boolean; desde?: number; grabar?: string };
 
 export type Escena = Base &
   (
-    | { tipo: "toma"; src?: string; foto?: boolean; desde?: number; grabar?: string; zoom?: "lento" | "golpe" | "no"; volumen?: number }
-    | { tipo: "marco"; src?: string; foto?: boolean; desde?: number; grabar?: string; palabras: string[] }
-    | { tipo: "etiqueta"; codigo: string; titulo: string; sub?: string }
+    | ({ tipo: "toma"; zoom?: "lento" | "golpe" | "no"; persona?: string; circulo?: Medio; ubicacion?: string } & Medio)
+    | ({ tipo: "marco"; palabras: string[] } & Medio)
+    | { tipo: "dividida"; arriba: Medio; abajo: Medio }
+    | ({ tipo: "titulo"; titulo: string; sub?: string; fecha?: string } & Medio)
     | { tipo: "lugar"; ciudad: string; region: string; pais: string; coords: string }
     | { tipo: "muro"; titulo: string; imagenes?: string[]; grabar?: string[] }
-    | { tipo: "contador"; desde: number; hasta: number; prefijo?: string; sufijo?: string; etiqueta: string; alerta?: boolean }
-    | { tipo: "texto"; lineas: { t: string; estilo?: "grande" | "serif" | "mono" | "naranja" }[]; oscuro?: boolean }
+    | { tipo: "contador"; desde: number; hasta: number; prefijo?: string; sufijo?: string; etiqueta: string; ojo?: boolean }
+    | { tipo: "texto"; lineas: { t: string; estilo?: "pequeno" | "grande" | "serif" | "acento" }[]; oscuro?: boolean }
     | { tipo: "telefono"; src?: string; grabar?: string; chip?: string }
-    | { tipo: "lista"; titulo: string; items: string[] }
-    | { tipo: "cierre"; linea: string; firma?: string }
+    | { tipo: "lista"; titulo: string; items: { t: string; ok?: boolean }[] }
+    | { tipo: "cierre"; linea: string }
   );
 
 export type Palabra = { p: string; i: number; f: number }; // palabra, inicio(s), fin(s)
 
 export type Plan = {
   titulo: string;
-  voz?: string; // archivo en public/ (tu narración)
-  subtitulos?: Palabra[]; // timestamps REALES de la transcripción
-  claves?: string[]; // palabras que se pintan en naranja
-  borrador?: boolean; // muestra guías de qué grabar
+  voz?: string;
+  subtitulos?: Palabra[]; // tiempos REALES de la transcripción
+  subtitulo?: ModoSub; // modo por defecto
+  claves?: string[]; // palabras que se agrandan / van en acento
+  borrador?: boolean;
   escenas: Escena[];
 };

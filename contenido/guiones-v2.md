@@ -1,7 +1,7 @@
 # Guiones v2: venezolano, relajado y con plan de tomas
 
 **Cómo leerlos**
-- **Qué se ve**: un código de toma (A1, C2, P3…) del banco de tomas (`.claude/skills/estilo-almacen/referencias/tomas.md`) o una escena animada del motor (ETIQUETA, CONTADOR, LUGAR…). Las animadas **no hay que grabarlas**.
+- **Qué se ve**: un código de toma (A1, C2, P3…) del banco de tomas (`.claude/skills/estilo-propio/referencias/tomas.md`) o una escena animada del motor (TÍTULO, CONTADOR, LUGAR…). Las animadas **no hay que grabarlas**.
 - **Qué dices**: dilo con tus palabras; no es para memorizar.
 - Los ganchos cuentan lo que de verdad te pasó. Si alguno no te suena, dímelo y lo cambio.
 - Cuando vayas a grabar uno, pídeme el **borrador animado** de ese video: te muestra toma por toma qué grabar y cuánto dura.
@@ -18,10 +18,10 @@
 | C4 o P5: celular con los gastos de anuncios | Chamo, en un año me gasté como 800 dólares en anuncios… |
 | CONTADOR $0 → $800 | …intentando vender por internet. |
 | TEXTO "Y recuperé / la mitad." | Y recuperé, siendo generoso, la mitad. |
-| ETIQUETA "DÍA 01" (cinta) | Así que hoy arranco de nuevo, pero distinto. |
+| TÍTULO "DÍA 1" sobre C1 (barras) | Así que hoy arranco de nuevo, pero distinto. |
 | LUGAR Puerto La Cruz | Yo soy de Puerto La Cruz, Anzoátegui. |
 | A1 + A5 | De 7 a 5 trabajo en un almacén: me piden un repuesto, lo entrego, lo cargo al sistema… y así todo el día. |
-| LISTA "Lo que ya probé" | En este año probé de todo: Estados Unidos, Venezuela, Colombia… y hasta páginas web por teléfono. |
+| LISTA "Lo que ya probé" (✕ en cada una) | En este año probé de todo: Estados Unidos, Venezuela, Colombia… y hasta páginas web por teléfono. |
 | MURO 5 productos | Cinco productos. Ganancia: cero. |
 | C1 | Pero no me voy a rendir, pana. Ahora lo voy a hacer sin pagar anuncios… |
 | MARCO "sin anuncios" + C7 | …solo con contenido. |
@@ -62,7 +62,7 @@
 | TELÉFONO con tu tienda (sin datos de clientes) | Cuando intenté vender aquí en Venezuela me di cuenta de algo… |
 | C4: chat de WhatsApp (sin nombres) | La gente aquí no compra en una página. Quiere escribirte, preguntarte, que la convenzas por WhatsApp. |
 | TEXTO "Y yo tenía / una página." | Y yo tenía una página. |
-| LUGAR Colombia (Bogotá o "COLOMBIA · CONTRAENTREGA") (cinta) | Así que me fui pa' Colombia, con pago contraentrega. |
+| LUGAR Colombia ("COLOMBIA · CONTRAENTREGA") (desenfoque) | Así que me fui pa' Colombia, con pago contraentrega. |
 | CONTADOR 0 → 4 "pedidos" | Y ahí sí vendí. Poquito, menos de cinco pedidos… pero vendí. |
 | C3: libreta con números | El problema: después los pedidos se cayeron y yo seguía pagando anuncios. |
 | CONTADOR "recuperado" 0 → 50 % | Al final recuperé como la mitad de lo que metí. |
@@ -133,13 +133,13 @@
 | Qué se ve | Qué dices |
 |---|---|
 | O1 (golpe) | Se acabó pagar anuncios. |
-| ETIQUETA "DÍA 01 · SIN ANUNCIOS" | Desde hoy voy a intentar vender solo con contenido orgánico. |
+| TÍTULO "DÍA 1" + "sin anuncios" sobre O1 | Desde hoy voy a intentar vender solo con contenido orgánico. |
 | O1 desde otro ángulo | Este es el producto. |
 | C4: publicando el video | El plan: subir videos todos los días y ver si alguien compra sin que yo pague nada. |
 | CONTADOR "ventas" 0 → 0 | ¿Ventas hoy? Cero. |
 | CIERRE | Te voy contando. |
 
-> Repítelo cada pocos días ("DÍA 05", "DÍA 10") con el número real. Siempre la misma etiqueta: eso crea la serie.
+> Repítelo cada pocos días ("DÍA 05", "DÍA 10") con el número real. Siempre el mismo título "DÍA N": eso crea la serie.
 
 ---
 
@@ -184,10 +184,10 @@
 
 | Qué se ve | Qué dices |
 |---|---|
-| ETIQUETA (golpe) | Este video no lo edité yo. |
+| TÍTULO sobre C2 (golpe) | Este video no lo edité yo. |
 | MURO con capturas de los videos de referencia | Guardé videos de Instagram con el estilo que me gusta… |
 | P1: la conversación con Claude | …se los pasé a una inteligencia artificial y le pedí que armara MI estilo, no una copia. |
-| CINTA + LISTA "Mi estilo" (etiqueta, cinta, contador) | Etiquetas de almacén, porque ese es mi trabajo. Esta cinta naranja. Los números como en un inventario. |
+| TEXTO detrás de ti (modo detrás) + MARCO | Agarré lo que más me gustaba de cada uno: el texto detrás de la persona, las palabras gigantes, las pantallas animadas… y lo junté en uno solo. |
 | C2 | Todavía lo estoy afinando… |
 | CIERRE | ¿Quieres ver cómo lo hice paso a paso? |
 
@@ -234,7 +234,7 @@
 | Qué se ve | Qué dices |
 |---|---|
 | C6 (la guitarra en una esquina) | Siempre quise aprender guitarra. La tengo aquí, abandonada. |
-| ETIQUETA "DÍA 01 / 30 · GUITARRA" | Así que además del negocio me voy a dar diez minutos cada noche. |
+| TÍTULO "DÍA 1 / 30" + "guitarra" sobre C6 | Así que además del negocio me voy a dar diez minutos cada noche. |
 | C6 (manos, sonido real) | [intenta un acorde] |
 | C2 riéndote | Sí… falta. |
 | CIERRE | Nos vemos en 30 días. |
@@ -248,9 +248,9 @@
 
 | Qué se ve | Qué dices |
 |---|---|
-| ETIQUETA "DÍA 14" (golpe) | Hace dos semanas empecé a subir videos todos los días. |
+| TÍTULO "DÍA 14" (golpe) | Hace dos semanas empecé a subir videos todos los días. |
 | CONTADOR seguidores | [número] seguidores. |
-| CONTADOR vistas | [número] vistas en el que más pegó. |
+| CONTADOR vistas (con ojo) | [número] vistas en el que más pegó. |
 | CONTADOR ventas | Y [número] ventas del producto. |
 | C7 | Lo más difícil: [lo que sea; por ejemplo, hablarle a la cámara]. |
 | C2 | Lo que aprendí: [una cosa]. |

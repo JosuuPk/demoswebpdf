@@ -1,28 +1,22 @@
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, F } from "../estilo";
 
-// Pantalla solo de texto: las líneas entran una por una. Para cuando no hay toma que mostrar.
-export const Texto: React.FC<{ lineas: { t: string; estilo?: "grande" | "serif" | "mono" | "naranja" }[]; oscuro?: boolean }> = ({ lineas, oscuro }) => {
+// Pantalla de texto (ref. 4): línea chica que prepara + línea fuerte que remata, entrando una por una.
+export const Texto: React.FC<{ lineas: { t: string; estilo?: "pequeno" | "grande" | "serif" | "acento" }[]; oscuro?: boolean }> = ({ lineas, oscuro }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
-  const paso = Math.max(6, Math.floor((durationInFrames * 0.6) / lineas.length));
-  const fondo = oscuro ? C.tinta : C.papel;
-  const tinta = oscuro ? C.blanco : C.tinta;
+  const paso = Math.max(6, Math.floor((durationInFrames * 0.55) / lineas.length));
+  const tinta = oscuro ? C.blanco : C.negro;
   return (
-    <AbsoluteFill style={{ backgroundColor: fondo, justifyContent: "center", padding: "0 90px" }}>
+    <AbsoluteFill style={{ backgroundColor: oscuro ? C.negro : C.crema, justifyContent: "center", alignItems: "center", textAlign: "center", padding: "0 90px" }}>
       {lineas.map((l, i) => {
         const s = spring({ frame: frame - i * paso, fps, config: { damping: 200 }, durationInFrames: 12 });
         const est: React.CSSProperties =
-          l.estilo === "serif" ? { fontFamily: F.serif, fontStyle: "italic", fontSize: 130, color: C.naranja }
-          : l.estilo === "mono" ? { fontFamily: F.mono, fontSize: 40, color: C.gris, letterSpacing: 3 }
-          : l.estilo === "naranja" ? { fontFamily: F.impacto, fontSize: 150, color: C.naranja, lineHeight: 1 }
-          : l.estilo === "grande" ? { fontFamily: F.impacto, fontSize: 150, color: tinta, lineHeight: 1 }
-          : { fontFamily: F.texto, fontWeight: 800, fontSize: 70, color: tinta };
-        return (
-          <div key={i} style={{ ...est, opacity: s, transform: `translateY(${(1 - s) * 50}px)`, filter: `blur(${(1 - s) * 10}px)`, marginBottom: 14 }}>
-            {l.t}
-          </div>
-        );
+          l.estilo === "pequeno" ? { fontFamily: F.fuerte, fontWeight: 500, fontSize: 48, color: C.gris }
+          : l.estilo === "serif" ? { fontFamily: F.serif, fontStyle: "italic", fontSize: 150, color: tinta, lineHeight: 1 }
+          : l.estilo === "acento" ? { fontFamily: F.fuerte, fontWeight: 800, fontSize: 112, color: C.acento, letterSpacing: -3, lineHeight: 1.02 }
+          : { fontFamily: F.fuerte, fontWeight: 800, fontSize: 112, color: tinta, letterSpacing: -3, lineHeight: 1.02 };
+        return <div key={i} style={{ ...est, opacity: s, transform: `translateY(${(1 - s) * 30}px)`, filter: `blur(${(1 - s) * 10}px)`, marginBottom: 12 }}>{l.t}</div>;
       })}
     </AbsoluteFill>
   );

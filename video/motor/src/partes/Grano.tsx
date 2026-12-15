@@ -1,7 +1,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 // Grano de película + viñeta suave: quita el look "plano de IA".
-export const Grano: React.FC<{ fuerza?: number }> = ({ fuerza = 0.07 }) => {
+export const Grano: React.FC<{ fuerza?: number }> = ({ fuerza = 0.05 }) => {
   const frame = useCurrentFrame();
   const seed = frame % 8;
   return (

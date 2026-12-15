@@ -1,23 +1,24 @@
 import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
 import { C, F, FPS } from "./estilo";
-import { Escena, Plan } from "./plan";
-import { Cinta } from "./partes/Cinta";
+import { Escena, ModoSub, Plan } from "./plan";
+import { Ctx } from "./partes/contexto";
 import { Entrada } from "./partes/Entrada";
 import { Grano } from "./partes/Grano";
-import { Medio } from "./partes/Medio";
+import { Circulo, Medio, Ubicacion } from "./partes/Medio";
 import { Subtitulos } from "./partes/Subtitulos";
 import { Cierre } from "./escenas/Cierre";
 import { Contador } from "./escenas/Contador";
-import { Etiqueta } from "./escenas/Etiqueta";
+import { Dividida } from "./escenas/Dividida";
 import { Lista } from "./escenas/Lista";
 import { Lugar } from "./escenas/Lugar";
 import { Marco } from "./escenas/Marco";
 import { Muro } from "./escenas/Muro";
 import { Telefono } from "./escenas/Telefono";
 import { Texto } from "./escenas/Texto";
+import { Titulo } from "./escenas/Titulo";
 
-// Escenas gráficas ya muestran texto: ahí no van subtítulos (salvo que el plan diga lo contrario).
-const GRAFICAS = ["etiqueta", "lugar", "muro", "contador", "texto", "lista", "cierre", "marco"];
+// Escenas que ya traen su propio texto: ahí no van subtítulos salvo que el plan lo pida.
+const CON_TEXTO = ["titulo", "lugar", "muro", "contador", "texto", "lista", "cierre", "marco"];
 
 export const tiempos = (escenas: Escena[]) => {
   let t = 0;
@@ -30,9 +31,17 @@ export const tiempos = (escenas: Escena[]) => {
 
 const Pintar: React.FC<{ e: Escena; n: number }> = ({ e, n }) => {
   switch (e.tipo) {
-    case "toma": return <Medio {...e} numero={n} />;
+    case "toma":
+      return (
+        <AbsoluteFill>
+          <Medio {...e} numero={n} />
+          {e.circulo ? <Circulo {...e.circulo} /> : null}
+          {e.ubicacion ? <Ubicacion texto={e.ubicacion} /> : null}
+        </AbsoluteFill>
+      );
     case "marco": return <Marco {...e} numero={n} />;
-    case "etiqueta": return <Etiqueta {...e} />;
+    case "dividida": return <Dividida {...e} numero={n} />;
+    case "titulo": return <Titulo {...e} numero={n} />;
     case "lugar": return <Lugar {...e} />;
     case "muro": return <Muro {...e} />;
     case "contador": return <Contador {...e} />;
@@ -43,49 +52,49 @@ const Pintar: React.FC<{ e: Escena; n: number }> = ({ e, n }) => {
   }
 };
 
-// Solo en modo borrador: barra arriba con el número de escena y lo que narras ahí.
-const Guion: React.FC<{ n: number; total: number; tipo: string; dice?: string }> = ({ n, total, tipo, dice }) => (
+const modoDe = (e: Escena, plan: Plan): ModoSub => e.subtitulo ?? (CON_TEXTO.includes(e.tipo) ? "no" : plan.subtitulo ?? "palabra");
+
+// Solo en borrador: barra arriba con el número de escena y lo que narras ahí.
+const Guion: React.FC<{ n: number; total: number; tipo: string; modo: ModoSub; dice?: string }> = ({ n, total, tipo, modo, dice }) => (
   <AbsoluteFill style={{ padding: "70px 60px" }}>
-    <div style={{ backgroundColor: "rgba(0,0,0,0.78)", borderRadius: 20, padding: "22px 28px", fontFamily: F.mono, color: C.blanco }}>
-      <div style={{ fontSize: 26, color: C.naranja }}>BORRADOR · ESCENA {n}/{total} · {tipo.toUpperCase()}</div>
-      {dice ? <div style={{ fontSize: 34, marginTop: 10, lineHeight: 1.3 }}>🎙 "{dice}"</div> : null}
+    <div style={{ backgroundColor: "rgba(0,0,0,0.78)", borderRadius: 20, padding: "22px 28px", fontFamily: F.dato, color: C.blanco }}>
+      <div style={{ fontSize: 24, color: C.acento }}>BORRADOR · {n}/{total} · {tipo.toUpperCase()} · subtítulo: {modo}</div>
+      {dice ? <div style={{ fontSize: 32, marginTop: 10, lineHeight: 1.3 }}>🎙 "{dice}"</div> : null}
     </div>
   </AbsoluteFill>
 );
 
 export const Video: React.FC<Plan> = (plan) => {
   const t = tiempos(plan.escenas);
-  let numToma = 0;
-  const ocultos: [number, number][] = plan.escenas
-    .map((e, i) => [e, t[i]] as const)
-    .filter(([e]) => (e.subtitulos ?? !GRAFICAS.includes(e.tipo)) === false)
-    .map(([, ti]) => [ti.inicio / FPS, (ti.inicio + ti.frames) / FPS]);
+  const palabras = plan.subtitulos ?? [];
+  const claves = plan.claves ?? [];
+  const modoEn = (seg: number): ModoSub => {
+    const f = seg * FPS;
+    const i = t.findIndex((x) => f >= x.inicio && f < x.inicio + x.frames);
+    return i < 0 ? "no" : modoDe(plan.escenas[i], plan);
+  };
+  let n = 0;
   return (
-    <AbsoluteFill style={{ backgroundColor: "black" }}>
+    <AbsoluteFill style={{ backgroundColor: C.negro }}>
       {plan.escenas.map((e, i) => {
-        if (e.tipo === "toma" || e.tipo === "marco") numToma++;
+        n += e.tipo === "dividida" ? 2 : ["toma", "marco", "titulo"].includes(e.tipo) ? 1 : 0;
         return (
           <Sequence key={i} from={t[i].inicio} durationInFrames={t[i].frames} premountFor={30}>
-            <Entrada tipo={e.transicion}>
-              <Pintar e={e} n={numToma} />
-            </Entrada>
+            <Ctx.Provider value={{ palabras, claves, inicio: t[i].inicio / FPS, detras: modoDe(e, plan) === "detras" }}>
+              <Entrada tipo={e.transicion}>
+                <Pintar e={e} n={n} />
+              </Entrada>
+            </Ctx.Provider>
           </Sequence>
         );
       })}
-      {plan.escenas.map((e, i) =>
-        e.transicion === "cinta" && i > 0 ? (
-          <Sequence key={`c${i}`} from={t[i].inicio - 7} durationInFrames={14}>
-            <Cinta texto={plan.titulo.toUpperCase()} />
-          </Sequence>
-        ) : null,
-      )}
-      {plan.subtitulos?.length ? <Subtitulos palabras={plan.subtitulos} claves={plan.claves ?? []} ocultos={ocultos} /> : null}
+      {palabras.length ? <Subtitulos palabras={palabras} claves={claves} modoEn={modoEn} /> : null}
       {plan.voz ? <Audio src={staticFile(plan.voz)} /> : null}
       <Grano />
       {plan.borrador
         ? plan.escenas.map((e, i) => (
             <Sequence key={`b${i}`} from={t[i].inicio} durationInFrames={t[i].frames}>
-              <Guion n={i + 1} total={plan.escenas.length} tipo={e.tipo} dice={e.dice} />
+              <Guion n={i + 1} total={plan.escenas.length} tipo={e.tipo} modo={modoDe(e, plan)} dice={e.dice} />
             </Sequence>
           ))
         : null}
