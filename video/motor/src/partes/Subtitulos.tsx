@@ -44,7 +44,7 @@ export const Subtitulos: React.FC<{ palabras: Palabra[]; claves: string[]; modoE
     );
   }
 
-  const b = bloque(palabras, claves, idx, modo === "pila" ? 4 : 5);
+  const b = bloque(palabras, claves, idx, modo === "pila" ? 4 : modo === "frase" ? 8 : 5);
 
   // Ref. 3: frase corta, limpia, que se va escribiendo.
   if (modo === "frase") {
